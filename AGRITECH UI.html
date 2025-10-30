@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriFund: Smart Loan Application</title>
+    <!-- Tailwind CSS CDN for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN for graphical representation -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        /* Custom CSS for Thematic Background & Floating Art */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fff0; /* Very light green */
+            background-image: 
+                radial-gradient(circle at 10% 50%, rgba(200, 255, 200, 0.4) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(150, 200, 150, 0.3) 0%, transparent 40%),
+                url('https://source.unsplash.com/random/1600x900/?green,field,farm') ; /* Subtle photo grounding */
+            background-size: cover;
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* Floating Element Class */
+        .floating-art {
+            position: fixed;
+            font-size: 4rem;
+            opacity: 0.5;
+            pointer-events: none;
+            animation: float 15s ease-in-out infinite alternate;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 0.5; }
+            50% { transform: translate(15px, 20px) rotate(5deg); opacity: 0.7; }
+            100% { transform: translate(0, 0) rotate(0deg); opacity: 0.5; }
+        }
+
+        .icon-1 { top: 10%; left: 5%; animation-delay: 0s; color: #4CAF50; }
+        .icon-2 { top: 30%; right: 15%; animation-delay: 3s; color: #8BC34A; }
+        .icon-3 { bottom: 20%; left: 10%; animation-delay: 6s; color: #FFD700; }
+        .icon-4 { bottom: 5%; right: 5%; animation-delay: 9s; color: #A52A2A; }
+        .icon-5 { top: 5%; right: 5%; animation-delay: 12s; color: #7FFF00; }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+
+    <!-- FLOATING BACKGROUND ART (Crops & Sun) -->
+    <div class="floating-art icon-1">🌾</div> <!-- Wheat -->
+    <div class="floating-art icon-2">🌱</div> <!-- Seedling -->
+    <div class="floating-art icon-3">☀️</div> <!-- Sun -->
+    <div class="floating-art icon-4">🌽</div> <!-- Corn -->
+    <div class="floating-art icon-5">💧</div> <!-- Water droplet -->
+
+    <div class="max-w-4xl mx-auto bg-white bg-opacity-95 p-6 sm:p-10 rounded-xl shadow-2xl z-10 relative">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-green-700">AgriFund: Smart Loan Application</h1>
+            <p class="text-lg text-gray-600 mt-2">Powering sustainable growth for your farm.</p>
+        </header>
+
+        <main class="grid lg:grid-cols-2 gap-10">
+
+            <!-- COLUMN 1: FARMER INPUT FORM -->
+            <div class="bg-gray-50 p-6 rounded-lg shadow-inner">
+                <h2 class="text-2xl font-semibold mb-4 text-green-600 border-b pb-2">Loan Request Details</h2>
+                <form id="loanForm" onsubmit="return false;">
+                    
+                    <!-- 1. Loan Request -->
+                    <div class="mb-5">
+                        <label for="loan_amount" class="block text-sm font-medium text-gray-700 mb-1">Loan Amount Needed (KES)</label>
+                        <input type="number" id="loan_amount" class="w-full p-3 border border-green-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" placeholder="e.g., 50000" min="1000" required oninput="updateProjection()">
+                    </div>
+
+                    <div class="mb-5">
+                        <label for="loan_purpose" class="block text-sm font-medium text-gray-700 mb-1">Purpose of Loan</label>
+                        <select id="loan_purpose" class="w-full p-3 border border-green-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" required onchange="updateProjection()">
+                            <option value="Inputs">Farm Inputs (Seeds, Fertilizer)</option>
+                            <option value="Equipment">Machinery/Equipment</option>
+                            <option value="Infrastructure">Storage & Infrastructure</option>
+                            <option value="Labor">Seasonal Labor</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-5">
+                        <label for="repayment_months" class="block text-sm font-medium text-gray-700 mb-1">Repayment Period (Months)</label>
+                        <input type="number" id="repayment_months" class="w-full p-3 border border-green-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" placeholder="e.g., 12" min="3" max="36" required oninput="updateProjection()">
+                    </div>
+                    
+                    <!-- 2. Farm & Production Data -->
+                    <h3 class="text-xl font-semibold mt-8 mb-4 text-gray-700 border-t pt-4">Farm Details</h3>
+
+                    <div class="mb-5">
+                        <label for="county" class="block text-sm font-medium text-gray-700 mb-1">County Location</label>
+                        <select id="county" class="w-full p-3 border border-green-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" required onchange="updateProjection()">
+                            <option value="">Select County</option>
+                            <option value="Bungoma">Bungoma</option>
+                            <option value="Eldoret">Eldoret</option>
+                            <option value="Kapsabet">Kapsabet</option>
+                            <option value="Kitale">Kitale</option>
+                            <option value="Nairobi">Nairobi</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-5">
+                        <label for="farm_size" class="block text-sm font-medium text-gray-700 mb-1">Farm Size (Acres)</label>
+                        <input type="number" id="farm_size" class="w-full p-3 border border-green-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" placeholder="e.g., 5" min="0.1" step="0.1" required oninput="updateProjection()">
+                    </div>
+
+                    <div class="mb-5">
+                        <label for="primary_crop" class="block text-sm font-medium text-gray-700 mb-1">Primary Crop</label>
+                        <select id="primary_crop" class="w-full p-3 border border-green-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" required onchange="updateProjection()">
+                            <option value="">Select Crop</option>
+                            <option value="Maize">Maize (white)</option>
+                            <option value="Beans">Beans (Rosecoco)</option>
+                            <option value="Sunflower">Sunflower</option>
+                            <option value="Cassava">Cassava</option>
+                            <option value="Wheat">Wheat</option>
+                        </select>
+                    </div>
+
+                    <!-- 3. Personal Info (Basic) -->
+                    <h3 class="text-xl font-semibold mt-8 mb-4 text-gray-700 border-t pt-4">Contact Info</h3>
+                    <div class="mb-5">
+                        <label for="full_name" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                        <input type="text" id="full_name" class="w-full p-3 border border-green-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" required>
+                    </div>
+
+                    <div class="mb-5">
+                        <label for="contact_phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                        <input type="text" id="contact_phone" class="w-full p-3 border border-green-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150" required>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition duration-200 shadow-md mt-6">
+                        Submit Application
+                    </button>
+                </form>
+            </div>
+
+            <!-- COLUMN 2: GRAPHICAL PROJECTION -->
+            <div class="p-6 bg-white rounded-lg shadow-lg">
+                <h2 class="text-2xl font-semibold mb-4 text-blue-600 border-b pb-2">Yield & Repayment Projection</h2>
+                <div class="h-80">
+                    <canvas id="loanChart"></canvas>
+                </div>
+                <div class="mt-6 p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                    <p class="font-semibold text-blue-800">Key Insight:</p>
+                    <p id="keyInsight" class="text-sm text-blue-700 mt-1">Select your crop and county to generate a yield projection based on historical data.</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Data integration: The datasets are stored as JavaScript variables here.
+        // NOTE: This is a placeholder structure. In a real app, this data would be fetched securely from a database (like Firestore).
+        
+        // 1. FARMER CREDIT DATA (Source: Kenya_Synthetic_Farmer_Credit_Data.csv)
+        const FARM_DATA = [
+            {"farmer_id":"FARM_0001","county":"Bungoma","crop_type":"Sunflower","farm_size_acres":4.07,"avg_yield_kg":3156.99},
+            {"farmer_id":"FARM_0002","county":"Bungoma","crop_type":"Millet, foxtail","farm_size_acres":3.97,"avg_yield_kg":1456.60},
+            {"farmer_id":"FARM_0003","county":"Nairobi","crop_type":"Bean, broad green","farm_size_acres":6.68,"avg_yield_kg":1665.34},
+            {"farmer_id":"FARM_0004","county":"Eldoret","crop_type":"Maize","farm_size_acres":4.12,"avg_yield_kg":3665.41},
+            {"farmer_id":"FARM_0005","county":"Kapsabet","crop_type":"Coffee","farm_size_acres":5.50,"avg_yield_kg":1800.00},
+            {"farmer_id":"FARM_0006","county":"Kitale","crop_type":"Maize","farm_size_acres":7.20,"avg_yield_kg":4500.55},
+            {"farmer_id":"FARM_0007","county":"Bungoma","crop_type":"Maize","farm_size_acres":3.90,"avg_yield_kg":3000.12},
+            {"farmer_id":"FARM_0008","county":"Nairobi","crop_type":"Beans","farm_size_acres":2.05,"avg_yield_kg":1200.00},
+            {"farmer_id":"FARM_0009","county":"Eldoret","crop_type":"Wheat","farm_size_acres":6.15,"avg_yield_kg":3800.90},
+            {"farmer_id":"FARM_0010","county":"Kapsabet","crop_type":"Beans","farm_size_acres":3.55,"avg_yield_kg":1550.00},
+            {"farmer_id":"FARM_0011","county":"Kitale","crop_type":"Sunflower","farm_size_acres":4.80,"avg_yield_kg":3300.70},
+            {"farmer_id":"FARM_0012","county":"Bungoma","crop_type":"Cassava","farm_size_acres":5.90,"avg_yield_kg":2800.50},
+            {"farmer_id":"FARM_0013","county":"Nairobi","crop_type":"Maize","farm_size_acres":4.00,"avg_yield_kg":3100.00},
+            {"farmer_id":"FARM_0014","county":"Eldoret","crop_type":"Beans","farm_size_acres":3.20,"avg_yield_kg":1350.00},
+            {"farmer_id":"FARM_0015","county":"Kapsabet","crop_type":"Wheat","farm_size_acres":6.50,"avg_yield_kg":4000.80},
+            {"farmer_id":"FARM_0016","county":"Bungoma","crop_type":"Maize","farm_size_acres":5.10,"avg_yield_kg":3500.00},
+            {"farmer_id":"FARM_0017","county":"Eldoret","crop_type":"Maize","farm_size_acres":6.00,"avg_yield_kg":4100.00},
+            {"farmer_id":"FARM_0018","county":"Nairobi","crop_type":"Beans","farm_size_acres":3.00,"avg_yield_kg":1400.00},
+            {"farmer_id":"FARM_0019","county":"Kitale","crop_type":"Cassava","farm_size_acres":5.00,"avg_yield_kg":2950.00},
+            {"farmer_id":"FARM_0020","county":"Kapsabet","crop_type":"Sunflower","farm_size_acres":4.20,"avg_yield_kg":3250.00},
+            {"farmer_id":"FARM_0021","county":"Bungoma","crop_type":"Beans","farm_size_acres":3.40,"avg_yield_kg":1450.00},
+            {"farmer_id":"FARM_0022","county":"Eldoret","crop_type":"Maize","farm_size_acres":5.50,"avg_yield_kg":3750.00},
+            {"farmer_id":"FARM_0023","county":"Nairobi","crop_type":"Wheat","farm_size_acres":7.00,"avg_yield_kg":4200.00},
+            {"farmer_id":"FARM_0024","county":"Kitale","crop_type":"Maize","farm_size_acres":4.50,"avg_yield_kg":3200.00},
+            {"farmer_id":"FARM_0025","county":"Kapsabet","crop_type":"Cassava","farm_size_acres":5.80,"avg_yield_kg":2750.00},
+        ];
+
+        // 2. PRICING DATA (Source: Pricing_Data_Set.csv)
+        // Average RETAIL price (KES/Kg)
+        const PRICING_DATA = {
+            "Maize": {
+                "Bungoma": 45.0, 
+                "Eldoret": 42.5, 
+                "Kapsabet": 44.0, 
+                "Kitale": 43.5, 
+                "Nairobi": 50.0
+            },
+            "Beans": { 
+                "Bungoma": 110.0, 
+                "Eldoret": 105.0, 
+                "Kapsabet": 108.0, 
+                "Kitale": 107.0, 
+                "Nairobi": 120.0 
+            },
+            "Sunflower": { 
+                "Bungoma": 80.0, 
+                "Eldoret": 81.0, 
+                "Kapsabet": 82.0, 
+                "Kitale": 85.0, 
+                "Nairobi": 90.0
+            },
+            "Cassava": { 
+                "Bungoma": 35.0, 
+                "Eldoret": 36.0, 
+                "Kapsabet": 38.0, 
+                "Kitale": 39.0, 
+                "Nairobi": 45.0 
+            },
+            "Wheat": { 
+                "Bungoma": 54.0, 
+                "Eldoret": 55.0, 
+                "Kapsabet": 56.0, 
+                "Kitale": 57.0, 
+                "Nairobi": 60.0
+            }
+        };
+
+        // --- CHART.JS INITIALIZATION AND LOGIC ---
+        let loanChart;
+        const DEFAULT_AVG_PRICE_KES = 100; // Fallback price if crop/county isn't found
+
+        // Initialize Chart on load
+        window.onload = function() {
+            const ctx = document.getElementById('loanChart').getContext('2d');
+            
+            const initialData = {
+                labels: ['Projected Yield (Kg/Acre)', 'Breakeven Yield (Kg/Acre)'],
+                datasets: [{
+                    label: 'Yield Comparison',
+                    data: [0, 0], 
+                    backgroundColor: ['rgba(40, 167, 69, 0.7)', 'rgba(255, 99, 132, 0.7)'],
+                    borderColor: ['rgba(40, 167, 69, 1)', 'rgba(255, 99, 132, 1)'],
+                    borderWidth: 1
+                }]
+            };
+
+            loanChart = new Chart(ctx, {
+                type: 'bar',
+                data: initialData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Kilograms per Acre (Kg/Acre)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: true, text: 'Data-Driven Yield Projection' }
+                    }
+                }
+            });
+            updateProjection(); 
+        };
+
+        // Helper function to get projected yield based on historical data
+        function getProjectedYield(cropType, loanPurpose) {
+            // Filter data for the requested crop, matching simplified selection (e.g., 'Maize' matches 'Maize' or 'Maize, white')
+            const filteredData = FARM_DATA.filter(farm => 
+                farm.crop_type.toLowerCase().includes(cropType.toLowerCase())
+            );
+
+            if (filteredData.length === 0) {
+                return null; // Cannot calculate if no historical data matches
+            }
+            
+            // Average Historical Yield (Kg/Acre)
+            const totalYieldPerAcre = filteredData.reduce((sum, farm) => sum + farm.avg_yield_kg / farm.farm_size_acres, 0);
+            const baseAvgYield = totalYieldPerAcre / filteredData.length;
+            
+            // Apply a purpose-based yield improvement factor
+            let factor = 1.0;
+            if (loanPurpose === 'Inputs') factor = 1.25; // 25% yield boost from inputs
+            else if (loanPurpose === 'Equipment') factor = 1.15; // 15% boost from better machinery
+            else if (loanPurpose === 'Infrastructure') factor = 1.10;
+            
+            return baseAvgYield * factor;
+        }
+
+        // Helper function to get average market price
+        function getAveragePrice(cropType, county) {
+            if (PRICING_DATA[cropType] && PRICING_DATA[cropType][county]) {
+                return PRICING_DATA[cropType][county]; // KES/Kg
+            }
+            return DEFAULT_AVG_PRICE_KES; // Fallback
+        }
+
+        // Main function to update chart and insights
+        function updateProjection() {
+            const loanAmount = parseFloat(document.getElementById('loan_amount').value) || 0;
+            const farmSize = parseFloat(document.getElementById('farm_size').value) || 0;
+            const loanPurpose = document.getElementById('loan_purpose').value;
+            const cropType = document.getElementById('primary_crop').value;
+            const county = document.getElementById('county').value;
+            const insightElement = document.getElementById('keyInsight');
+
+            if (farmSize === 0 || loanAmount === 0 || !cropType || !county) {
+                insightElement.innerHTML = "Select your Loan Amount, Farm Size, Crop, and County to generate a data-driven projection.";
+                if (loanChart) {
+                    loanChart.data.datasets[0].data = [0, 0];
+                    loanChart.update();
+                }
+                return;
+            }
+
+            // 1. Get real data based on user input
+            const projectedYieldKgPerAcre = getProjectedYield(cropType, loanPurpose);
+            const avgPricePerKg = getAveragePrice(cropType, county); // KES/Kg
+
+            if (projectedYieldKgPerAcre === null) {
+                insightElement.innerHTML = `No historical yield data found for ${cropType}. Using general estimate.`;
+                return;
+            }
+
+            // 2. Calculate Breakeven Yield (Kg/Acre)
+            // Breakeven Yield (Kg/Acre) = (Loan Amount / Price per Kg) / Farm Size (Acres)
+            const requiredYieldKgPerAcre = (loanAmount / avgPricePerKg) / farmSize;
+            
+            // 3. Update Chart
+            const projectedYieldRounded = parseFloat(projectedYieldKgPerAcre.toFixed(1));
+            const requiredYieldRounded = parseFloat(requiredYieldKgPerAcre.toFixed(1));
+
+            if (loanChart) {
+                loanChart.data.datasets[0].data = [projectedYieldRounded, requiredYieldRounded];
+                loanChart.update();
+            }
+
+            // 4. Update Insight
+            if (projectedYieldRounded > requiredYieldRounded) {
+                const margin = (projectedYieldRounded - requiredYieldRounded).toFixed(1);
+                insightElement.innerHTML = `Your **Projected Yield (${projectedYieldRounded} Kg/Acre)** is well above the required **Breakeven Yield (${requiredYieldRounded} Kg/Acre)**. This suggests a profitable margin of **${margin}** Kg/Acre.`;
+            } else {
+                insightElement.innerHTML = `Warning: Projected Yield (${projectedYieldRounded} Kg/Acre) is lower than the required Breakeven Yield (${requiredYieldRounded} Kg/Acre). The current loan size is not sustainable based on historical data for ${cropType}.`;
+            }
+        }
+    </script>
+</body>
+</html>
+```
+eof
+
+---
+
+## 🛠️ Final Steps to Go Live
+
+Since you have the updated code now, here is the non-skippable instruction list for getting this rich, data-driven UI live on **GitHub Pages**:
+
+### 1. Save and Stage the Changes (VS Code Terminal)
+
+You must be in your project folder (e.g., `C:\Users\elkan\Documents\AgriFund_App>`) for these commands to work correctly.
+
+```bash
+# 1. Stage the changes (Prepares the updated index.html)
+git add .
+
+# 2. Commit the changes (Saves the snapshot locally)
+git commit -m "Integrated real farmer and pricing data for dynamic chart projection"
+
+# 3. Push to GitHub (Sends the new code online)
+git push origin main
